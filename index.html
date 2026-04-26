@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Entre Estrelas e Heróis — Para Luna ✦</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #e8c96a;
+      --gold-dim: rgba(232,201,106,0.2);
+      --text: #f0e6d3;
+      --muted: #a89b8c;
+      --card: rgba(255,255,255,0.04);
+      --dark: #0a0a18;
+      --mid: #16213e;
+    }
+
+    html, body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 30% 20%, #16213e 0%, #0a0a18 60%, #0d0d20 100%);
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 0 40px;
+    }
+
+    #game {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background: linear-gradient(160deg, #0a0a18 0%, #16213e 55%, #0a0a18 100%);
+      border-radius: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media (min-width: 500px) {
+      #game {
+        min-height: auto;
+        border-radius: 20px;
+        border: 1px solid var(--gold-dim);
+        box-shadow: 0 0 60px rgba(232,201,106,0.08), 0 30px 80px rgba(0,0,0,0.6);
+      }
+    }
+
+    /* STARS */
+    .stars { position: absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; overflow:hidden; z-index:0; }
+    .star {
+      position: absolute; border-radius: 50%;
+      background: rgba(232,201,106,0.6);
+      animation: tw var(--d) ease-in-out infinite alternate;
+    }
+    @keyframes tw { from { opacity: 0.05; } to { opacity: 0.85; } }
+
+    /* SCREENS */
+    .screen { display: none; padding: 32px 24px 28px; position: relative; z-index: 2; }
+    .screen.active { display: block; animation: fi 0.55s ease; }
+    @keyframes fi { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+
+    /* TYPOGRAPHY */
+    .phase-badge {
+      font-size: 10px; letter-spacing: 2.5px; text-transform: uppercase;
+      color: var(--gold); font-weight: 700; margin-bottom: 8px;
+    }
+    h1 {
+      font-family: 'Cinzel', serif; font-size: 26px; color: var(--gold);
+      line-height: 1.3; margin-bottom: 10px;
+    }
+    h2 {
+      font-family: 'Cinzel', serif; font-size: 18px; color: var(--gold);
+      line-height: 1.35; margin-bottom: 10px;
+    }
+    .sub { font-size: 14px; color: var(--muted); line-height: 1.75; margin-bottom: 18px; }
+
+    /* QUOTE BOX */
+    .quote-box {
+      background: rgba(232,201,106,0.06);
+      border-left: 3px solid var(--gold);
+      border-radius: 0 12px 12px 0;
+      padding: 14px 16px; margin: 16px 0;
+      font-size: 13.5px; line-height: 1.8; color: #d4c9b5; font-style: italic;
+    }
+    .quote-author {
+      font-style: normal; color: var(--gold); font-size: 11px;
+      font-weight: 700; margin-top: 8px; letter-spacing: 1.5px;
+    }
+
+    /* HERO CARD */
+    .hero-card {
+      display: flex; align-items: center; gap: 13px;
+      background: var(--card); border: 1px solid var(--gold-dim);
+      border-radius: 14px; padding: 13px 15px; margin: 14px 0;
+    }
+    .hero-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 24px; flex-shrink: 0;
+    }
+    .hero-name { font-size: 13px; font-weight: 700; color: var(--gold); }
+    .hero-desc { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.55; }
+
+    /* ENIGMA AREA */
+    .enigma-area {
+      background: rgba(16,25,50,0.75); border: 1px solid var(--gold-dim);
+      border-radius: 14px; padding: 18px; margin: 14px 0;
+    }
+    .enigma-text { font-size: 14px; line-height: 1.8; color: #e0d5c5; margin-bottom: 14px; }
+    .enigma-highlight {
+      text-align: center; font-size: 14.5px; font-weight: 700; color: var(--gold);
+      background: rgba(0,0,0,0.35); border-radius: 10px;
+      padding: 13px 14px; margin: 10px 0 16px; font-style: italic; line-height: 1.7;
+    }
+
+    /* OPTIONS */
+    .opts-col { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 10px 0; }
+    .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
+
+    .opt-btn {
+      padding: 13px 12px; border-radius: 11px;
+      border: 1px solid rgba(232,201,106,0.3);
+      background: rgba(232,201,106,0.05);
+      color: var(--text); font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.2s;
+      font-family: 'Nunito', sans-serif; text-align: center; line-height: 1.45;
+    }
+    .opt-btn:hover:not(:disabled) { background: rgba(232,201,106,0.14); border-color: var(--gold); transform: translateY(-1px); }
+    .opt-btn:active:not(:disabled) { transform: scale(0.98); }
+    .opt-btn.correct { background: rgba(39,174,96,0.25); border-color: #27ae60; color: #a8e6bf; }
+    .opt-btn.wrong { background: rgba(192,57,43,0.25); border-color: #c0392b; color: #f1948a; }
+    .opt-btn:disabled { cursor: default; }
+
+    /* FEEDBACK */
+    .feedback {
+      font-size: 13px; padding: 11px 15px; border-radius: 10px;
+      margin-top: 12px; display: none; line-height: 1.65;
+    }
+    .feedback.show { display: block; animation: fi 0.35s ease; }
+    .feedback.ok { background: rgba(39,174,96,0.15); color: #a8e6bf; border: 1px solid rgba(39,174,96,0.3); }
+    .feedback.no { background: rgba(192,57,43,0.15); color: #f1948a; border: 1px solid rgba(192,57,43,0.3); }
+
+    /* PROGRESS */
+    .prog-bar { display: flex; gap: 7px; margin-bottom: 22px; }
+    .prog-dot { flex: 1; height: 4px; border-radius: 2px; background: rgba(232,201,106,0.15); transition: background 0.5s; }
+    .prog-dot.done { background: var(--gold); }
+    .prog-dot.active { background: rgba(232,201,106,0.5); }
+
+    /* BUTTONS */
+    .btn-main {
+      display: block; width: 100%; padding: 15px;
+      background: linear-gradient(135deg, #c9a227, #e8c96a);
+      color: #0a0a18; font-size: 14px; font-weight: 800;
+      border: none; border-radius: 13px; cursor: pointer;
+      font-family: 'Nunito', sans-serif; letter-spacing: 0.5px;
+      transition: opacity 0.2s, transform 0.15s; margin-top: 18px;
+    }
+    .btn-main:hover:not(:disabled) { opacity: 0.9; transform: translateY(-1px); }
+    .btn-main:active:not(:disabled) { transform: scale(0.98); }
+    .btn-main:disabled { opacity: 0.35; cursor: default; }
+
+    /* FINAL */
+    .final-wrap {
+      min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 32px 24px;
+    }
+    .final-bg {
+      background: linear-gradient(160deg, #16213e 0%, #1c2a50 40%, #16213e 100%);
+      border-radius: 18px; padding: 32px 24px;
+      border: 1px solid rgba(232,201,106,0.35);
+      text-align: center; width: 100%;
+      box-shadow: 0 0 40px rgba(232,201,106,0.07);
+    }
+    .final-symbol { font-size: 50px; margin-bottom: 12px; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+    .fl {
+      font-size: 14.5px; line-height: 1.9; color: #c8bfb0; margin: 6px 0;
+      opacity: 0; animation: rv 0.85s ease forwards;
+    }
+    .fl.bold { font-size: 17px; font-weight: 700; color: var(--gold); }
+    .fl.big { font-size: 19px; font-weight: 700; color: #e8c96a; }
+    .fl.name { font-size: 28px; font-weight: 700; color: var(--gold); font-family: 'Cinzel', serif; }
+
+    .fl:nth-child(1) { animation-delay: 0.2s; }
+    .fl:nth-child(2) { animation-delay: 0.7s; }
+    .fl:nth-child(3) { animation-delay: 1.3s; }
+    .fl:nth-child(4) { animation-delay: 2.0s; }
+    .fl:nth-child(5) { animation-delay: 2.7s; }
+    .fl:nth-child(6) { animation-delay: 3.4s; }
+    .fl:nth-child(7) { animation-delay: 4.1s; }
+    .fl:nth-child(8) { animation-delay: 4.8s; }
+    .fl:nth-child(9) { animation-delay: 5.5s; }
+
+    @keyframes rv { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+
+    .divider { width: 40px; height: 1px; background: rgba(232,201,106,0.4); margin: 16px auto; }
+
+    .tag {
+      display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; padding: 4px 11px; border-radius: 20px;
+      background: rgba(232,201,106,0.1); color: var(--gold);
+      border: 1px solid rgba(232,201,106,0.25); margin: 3px;
+    }
+
+    .luna-name {
+      font-family: 'Cinzel', serif;
+      font-size: 13px;
+      color: var(--gold);
+      text-align: center;
+      letter-spacing: 3px;
+      margin-bottom: 6px;
+      opacity: 0.7;
+    }
+  </style>
+</head>
+<body>
+<div id="game">
+  <div class="stars" id="stars"></div>
+
+  <!-- ═══ INTRO ═══ -->
+  <div class="screen active" id="screen-intro">
+    <div class="luna-name">✦ PARA LUNA ✦</div>
+    <div class="phase-badge">◆ Missão Especial ◆</div>
+    <h1>Entre Estrelas<br>e Heróis</h1>
+    <p class="sub">Uma jornada pelo universo, pelos maiores heróis do curso 1-A e por algumas verdades que a matemática não consegue calcular. Você tem coragem pra chegar ao fim?</p>
+
+    <div class="hero-card">
+      <div class="hero-icon" style="background:rgba(192,57,43,0.2)">🦸</div>
+      <div>
+        <div class="hero-name">Izuku Midoriya</div>
+        <div class="hero-desc">"Um herói de verdade não desiste. Nunca — não importa o quanto dói."</div>
+      </div>
+    </div>
+
+    <div class="quote-box">
+      "Existem apenas duas maneiras de viver a sua vida: uma é como se nada fosse um milagre, a outra é como se tudo fosse."
+      <div class="quote-author">— Albert Einstein</div>
+    </div>
+
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:16px;letter-spacing:1px">4 ENIGMAS · HERÓIS · UNIVERSO · REVELAÇÃO</p>
+    <button class="btn-main" onclick="go('screen-1')">Iniciar Jornada ✦</button>
+  </div>
+
+  <!-- ═══ FASE 1 ═══ -->
+  <div class="screen" id="screen-1">
+    <div class="prog-bar">
+      <div class="prog-dot active"></div>
+      <div class="prog-dot"></div>
+      <div class="prog-dot"></div>
+      <div class="prog-dot"></div>
+    </div>
+    <div class="phase-badge">Fase 1 — O Quirk mais raro</div>
+    <h2>Quem é o verdadeiro Símbolo da Paz?</h2>
+
+    <div class="hero-card">
+      <div class="hero-icon" style="background:rgba(232,201,106,0.15)">💪</div>
+      <div>
+        <div class="hero-name">All Might</div>
+        <div class="hero-desc">O maior herói de todos os tempos. Mas o que torna alguém verdadeiramente herói?</div>
+      </div>
+    </div>
+
+    <div class="enigma-area">
+      <p class="enigma-text">All Might sempre disse que um herói sorri mesmo quando está com medo — para mostrar que tudo vai ficar bem. Mas na série, qual foi o verdadeiro motivo de ele escolher Deku como sucessor do One for All?</p>
+      <div class="enigma-highlight">"Aquele que tem um coração de herói<br>age antes mesmo de pensar."</div>
+      <div class="opts-col" id="opts-1">
+        <button class="opt-btn" onclick="ans(this,'opts-1','fb-1','btn-1',false)">Deku era o aluno mais inteligente da turma</button>
+        <button class="opt-btn" onclick="ans(this,'opts-1','fb-1','btn-1',true)">Deku correu para salvar Bakugo sem poderes, sem pensar — puro instinto de herói</button>
+        <button class="opt-btn" onclick="ans(this,'opts-1','fb-1','btn-1',false)">Deku foi o único que pediu o quirk diretamente a All Might</button>
+      </div>
+      <div class="feedback" id="fb-1"></div>
+    </div>
+    <button class="btn-main" id="btn-1" onclick="go('screen-2')" disabled>Próxima →</button>
+  </div>
+
+  <!-- ═══ FASE 2 ═══ -->
+  <div class="screen" id="screen-2">
+    <div class="prog-bar">
+      <div class="prog-dot done"></div>
+      <div class="prog-dot active"></div>
+      <div class="prog-dot"></div>
+      <div class="prog-dot"></div>
+    </div>
+    <div class="phase-badge">Fase 2 — Cosmos & Lógica</div>
+    <h2>O Universo tem um segredo</h2>
+
+    <div class="hero-card">
+      <div class="hero-icon" style="background:rgba(41,128,185,0.2)">🌌</div>
+      <div>
+        <div class="hero-name">Einstein & o Cosmos</div>
+        <div class="hero-desc">O universo tem 13,8 bilhões de anos — e ainda guarda mistérios que a ciência tenta desvendar.</div>
+      </div>
+    </div>
+
+    <div class="enigma-area">
+      <p class="enigma-text">Einstein descobriu que espaço e tempo são a mesma coisa dobrada. Se você viajasse perto da velocidade da luz, o tempo passaria mais devagar pra você do que para quem ficou na Terra. Isso se chama:</p>
+      <div class="enigma-highlight">"O tempo não é absoluto —<br>ele depende de quem o observa."</div>
+      <div class="opts-col" id="opts-2">
+        <button class="opt-btn" onclick="ans(this,'opts-2','fb-2','btn-2',false)">Lei da Gravidade Universal</button>
+        <button class="opt-btn" onclick="ans(this,'opts-2','fb-2','btn-2',true)">Dilatação do tempo — Teoria da Relatividade</button>
+        <button class="opt-btn" onclick="ans(this,'opts-2','fb-2','btn-2',false)">Paradoxo de Schrödinger</button>
+      </div>
+      <div class="feedback" id="fb-2"></div>
+    </div>
+    <button class="btn-main" id="btn-2" onclick="go('screen-3')" disabled>Próxima →</button>
+  </div>
+
+  <!-- ═══ FASE 3 ═══ -->
+  <div class="screen" id="screen-3">
+    <div class="prog-bar">
+      <div class="prog-dot done"></div>
+      <div class="prog-dot done"></div>
+      <div class="prog-dot active"></div>
+      <div class="prog-dot"></div>
+    </div>
+    <div class="phase-badge">Fase 3 — Frases que ficam</div>
+    <h2>Quem disse isso em MHA?</h2>
+
+    <div class="hero-card">
+      <div class="hero-icon" style="background:rgba(155,89,182,0.2)">🌸</div>
+      <div>
+        <div class="hero-name">Personagens do Curso 1-A</div>
+        <div class="hero-desc">Às vezes uma frase muda tudo. Você reconhece quem falou?</div>
+      </div>
+    </div>
+
+    <div class="enigma-area">
+      <p class="enigma-text">Essa frase é uma das mais marcantes de toda a série — dita num momento em que o personagem estava no limite, provando que heróis carregam o peso dos outros:</p>
+      <div class="enigma-highlight">"Eu não posso ser um herói incrível como você. Mas posso me esforçar para chegar lá."</div>
+      <div class="opts-col" id="opts-3">
+        <button class="opt-btn" onclick="ans(this,'opts-3','fb-3','btn-3',false)">Todoroki Shoto</button>
+        <button class="opt-btn" onclick="ans(this,'opts-3','fb-3','btn-3',false)">Ochaco Uraraka</button>
+        <button class="opt-btn" onclick="ans(this,'opts-3','fb-3','btn-3',true)">Izuku Midoriya (Deku)</button>
+      </div>
+      <div class="feedback" id="fb-3"></div>
+    </div>
+    <button class="btn-main" id="btn-3" onclick="go('screen-4')" disabled>Última fase →</button>
+  </div>
+
+  <!-- ═══ FASE 4 ═══ -->
+  <div class="screen" id="screen-4">
+    <div class="prog-bar">
+      <div class="prog-dot done"></div>
+      <div class="prog-dot done"></div>
+      <div class="prog-dot done"></div>
+      <div class="prog-dot active"></div>
+    </div>
+    <div class="phase-badge">Fase 4 — O Enigma Final</div>
+    <h2>Uma pergunta diferente</h2>
+
+    <div class="hero-card">
+      <div class="hero-icon" style="background:rgba(39,174,96,0.2)">✨</div>
+      <div>
+        <div class="hero-name">Matemática + Universo</div>
+        <div class="hero-desc">Nem sempre a resposta certa é a mais óbvia.</div>
+      </div>
+    </div>
+
+    <div class="enigma-area">
+      <p class="enigma-text">Existe um número que, quando elevado a qualquer potência positiva, continua sendo ele mesmo. Na física quântica, ele representa o "nada" que pode virar "tudo" — o vácuo de onde surgem partículas espontaneamente. Qual é ele?</p>
+      <div class="enigma-highlight">"Do zero nasce o infinito."</div>
+      <div class="options" id="opts-4">
+        <button class="opt-btn" onclick="ans(this,'opts-4','fb-4','btn-4',false)">1</button>
+        <button class="opt-btn" onclick="ans(this,'opts-4','fb-4','btn-4',true)">0</button>
+        <button class="opt-btn" onclick="ans(this,'opts-4','fb-4','btn-4',false)">∞</button>
+        <button class="opt-btn" onclick="ans(this,'opts-4','fb-4','btn-4',false)">-1</button>
+      </div>
+      <div class="feedback" id="fb-4"></div>
+    </div>
+    <button class="btn-main" id="btn-4" onclick="go('screen-final')" disabled>Ver a Revelação ✦</button>
+  </div>
+
+  <!-- ═══ FINAL ═══ -->
+  <div class="screen" id="screen-final">
+    <div class="final-bg">
+      <div class="final-symbol">✦</div>
+
+      <div class="fl" style="font-size:10px;letter-spacing:2.5px;color:var(--gold);font-weight:700;text-transform:uppercase">
+        Fase Final — A Revelação
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="fl">Entre força… lógica… e estratégia…</div>
+      <div class="fl bold">existe algo que não pode ser calculado.</div>
+
+      <div class="divider"></div>
+
+      <div class="fl" style="font-size:13px;color:var(--muted);font-style:italic;line-height:1.8">
+        "A mente que se abre a uma nova ideia<br>jamais voltará ao seu tamanho original."<br>
+        <span style="font-size:11px;font-weight:700;color:var(--gold);font-style:normal;letter-spacing:1px">— Albert Einstein</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="fl name">Luna,</div>
+      <div class="fl">você é tipo uma equação difícil —</div>
+      <div class="fl big">quanto mais tenta entender,<br>mais interessante fica. 🌟</div>
+
+      <div class="divider"></div>
+
+      <div class="fl" style="font-size:11px;color:var(--muted)">
+        <span class="tag">My Hero Academia</span>
+        <span class="tag">Einstein</span>
+        <span class="tag">Universo</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Generate stars
+  (function () {
+    var container = document.getElementById('stars');
+    for (var i = 0; i < 40; i++) {
+      var el = document.createElement('div');
+      el.className = 'star';
+      var size = Math.random() * 2.5 + 0.5;
+      el.style.cssText =
+        'width:' + size + 'px;' +
+        'height:' + size + 'px;' +
+        'top:' + (Math.random() * 100) + '%;' +
+        'left:' + (Math.random() * 100) + '%;' +
+        '--d:' + (2 + Math.random() * 3) + 's;' +
+        'animation-delay:' + (Math.random() * 4) + 's';
+      container.appendChild(el);
+    }
+  })();
+
+  // Navigation
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.remove('active'); });
+    document.getElementById(id).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  // Feedback texts
+  var feedbacks = {
+    'fb-1': {
+      ok: '✓ Exatamente! Deku não tinha poderes mas jogou sua mochila pra salvar Bakugo sem nem pensar. All Might viu ali o coração de um herói de verdade. 💚',
+      no: '✗ Não foi isso. All Might viu Deku agir antes de pensar — correu pra salvar Bakugo sem nenhum poder. Esse instinto é o que faz um herói.'
+    },
+    'fb-2': {
+      ok: '✓ Isso mesmo! A dilatação do tempo é real — astronautas que ficam meses no espaço voltam um pouquinho mais jovens que o esperado. Einstein estava certo! 🌌',
+      no: '✗ Essa é a dilatação do tempo, parte da Teoria da Relatividade de Einstein. O tempo literalmente passa mais devagar perto da velocidade da luz.'
+    },
+    'fb-3': {
+      ok: '✓ Deku! Ele passou a série inteira se achando o mais fraco — e mesmo assim nunca parou de correr. Essa frase resume tudo. 💚',
+      no: '✗ É o Deku! Ele passou a série inteira se comparando com quem admirava. Mesmo assim, nunca parou de se esforçar.'
+    },
+    'fb-4': {
+      ok: '✓ O zero! Na matemática ele tem propriedades únicas, e na física o "vácuo quântico" — o nada absoluto — é de onde partículas surgem espontaneamente. Do zero, o universo. ✨',
+      no: '✗ É o zero! Na física quântica, o vácuo não é vazio de verdade — partículas surgem e desaparecem do "nada" o tempo todo. Do zero, nasce tudo.'
+    }
+  };
+
+  // Answer handler
+  function ans(btn, optsId, fbId, btnId, correct) {
+    document.querySelectorAll('#' + optsId + ' .opt-btn').forEach(function (b) { b.disabled = true; });
+    btn.classList.add(correct ? 'correct' : 'wrong');
+    var fb = document.getElementById(fbId);
+    fb.className = 'feedback show ' + (correct ? 'ok' : 'no');
+    fb.innerHTML = feedbacks[fbId][correct ? 'ok' : 'no'];
+    document.getElementById(btnId).disabled = false;
+  }
+</script>
+</body>
+</html>
